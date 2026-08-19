@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteTH — เขียนโน้ตเพลงไทย ⇄ สากล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FDF5FB;
+    --bg2:#F7ECF7;
+    --panel:#FFFFFF;
+    --panel-alt:#F9F1FA;
+    --line:#EBD6EC;
+    --line-soft:#F2E2F2;
+    --ink:#5C4A63;
+    --ink-soft:#A98FAE;
+    --jade:#F3B8D6;
+    --jade-deep:#E294BF;
+    --jade-dim:#FCEBF4;
+    --amber:#D9B8F0;
+    --amber-deep:#BE93DE;
+    --amber-dim:#F3E9FC;
+    --ember:#F6C7DE;
+    --sky:#E2C9F2;
+    --shadow: 0 10px 26px rgba(200,160,210,.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',sans-serif;}
+  h1,h2,h3,.display{font-family:'Kanit',sans-serif;}
+  ::selection{background:var(--jade);color:#06231A;}
+  .mus{font-family:'Noto Music','Sarabun',serif;}
+
+  /* ---------- App shell ---------- */
+  .app{display:flex;flex-direction:column;min-height:100vh;}
+
+  header.top{
+    background:var(--bg2);
+    color:var(--ink);padding:12px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    border-bottom:2px solid var(--jade-deep);
+    position:relative; z-index:5;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Kanit';font-weight:800;font-size:21px;letter-spacing:.3px;}
+  .brand .note-badge{
+    width:36px;height:36px;background:var(--amber);color:#241a02;
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  .brand small{display:block;font-family:'Sarabun';font-weight:400;font-size:11px;color:var(--ink-soft);letter-spacing:.3px;}
+  .top input[type=text]{
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    padding:8px 12px;border-radius:8px;font-family:'Kanit';font-size:15px;min-width:170px;
+  }
+  .top input[type=text]::placeholder{color:var(--ink-soft);}
+  select#instrumentSel{
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 10px;border-radius:8px;
+    font-family:'Kanit';font-size:13.5px;
+  }
+  .top-actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+  .btn{
+    border:none;border-radius:8px;padding:8px 14px;font-family:'Kanit';font-size:13.5px;font-weight:600;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s transform,.15s filter;
+    white-space:nowrap;
+  }
+  .btn:active{transform:translateY(1px) scale(.98);}
+  .btn-ghost{background:var(--panel-alt);color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--jade);}
+  .btn-gold{background:var(--amber);color:#241a02;}
+  .btn-gold:hover{filter:brightness(1.08);}
+  .btn-teal{background:var(--jade);color:#06231A;}
+  .btn-coral{background:var(--ember);color:#2b0e06;}
+  .btn-outline{background:var(--panel);border:1px solid var(--line);color:var(--ink);}
+  .btn-outline:hover{border-color:var(--amber);}
+  .btn-outline.active{background:var(--jade);border-color:var(--jade);color:#06231A;}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:6px;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* transport bar */
+  .transport{
+    background:var(--panel);border-bottom:1px solid var(--line);padding:9px 22px;display:flex;align-items:center;gap:16px;
+    flex-wrap:wrap; position:sticky; top:0; z-index:4;
+  }
+  .transport .grp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);}
+  .transport label{font-weight:600;color:var(--ink);}
+  .play-btn{
+    width:40px;height:40px;border-radius:50%;background:var(--jade);
+    color:#06231A;border:none;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .transport input[type=range]{accent-color:var(--jade);}
+  .transport input[type=number]{width:52px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font-family:'Kanit';background:var(--panel-alt);color:var(--ink);}
+  select{padding:6px 8px;border-radius:7px;border:1px solid var(--line);font-family:'Sarabun';background:var(--panel-alt);color:var(--ink);}
+
+  /* ---------- main layout ---------- */
+  main{flex:1;display:flex;gap:16px;padding:16px 22px 40px;align-items:flex-start;flex-wrap:wrap;}
+  .col-main{flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px;order:2;}
+  .col-side{flex:0 0 300px;display:flex;flex-direction:column;gap:14px;position:sticky;top:64px;order:1;}
+  .panel{
+    background:var(--panel);border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:11px 16px;border-bottom:1px solid var(--line);background:var(--panel-alt);
+  }
+  .panel-head h2{margin:0;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--jade);}
+  .panel-body{padding:16px 16px;}
+  .tag{
+    font-size:10.5px;background:var(--jade-dim);color:var(--jade);padding:2px 8px;border-radius:20px;font-weight:600;border:1px solid var(--jade-deep);
+  }
+  .tag.amber{background:var(--amber-dim);color:var(--amber);border-color:var(--amber-deep);}
+  .hint{font-size:11.5px;color:var(--ink-soft);}
+
+  /* ---------- Thai grid ---------- */
+  .thon-block{margin-bottom:20px;}
+  .thon-title{font-family:'Kanit';font-weight:700;color:var(--amber);font-size:14px;margin-bottom:8px;}
+  .measures-row{display:grid;gap:0;border:2px solid var(--amber-deep);border-radius:8px;overflow-x:auto;overflow-y:hidden;}
+  .measure{
+    display:grid;grid-template-columns:repeat(4,1fr);border-right:2px solid var(--amber-deep);
+    min-width:150px;
+  }
+  .measure:last-child{border-right:none;}
+  .slot{
+    border-right:1px solid var(--line-soft);padding:6px 3px 8px;text-align:center;cursor:pointer;position:relative;
+    background:var(--panel-alt);transition:background .12s;
+  }
+  .slot:last-child{border-right:none;}
+  .slot:hover{background:#22332A;}
+  .slot.selected{background:linear-gradient(180deg,rgba(232,169,61,.22),rgba(232,169,61,.06));box-shadow:inset 0 0 0 2px var(--amber);}
+  .slot.playing{background:linear-gradient(180deg,rgba(47,208,140,.22),rgba(47,208,140,.05));box-shadow:inset 0 0 0 2px var(--jade);}
+  .slot .num{font-size:9px;color:#5B7A67;font-weight:700;}
+  .slot .syl-wrap{position:relative;display:inline-block;min-height:28px;line-height:28px;}
+  .slot .syl{font-family:'Kanit';font-weight:700;font-size:20px;color:var(--ink);}
+  .slot .syl.rest{color:#4B6357;}
+  .slot .syl.tie{color:var(--jade);font-size:16px;}
+  .slot .dot{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ember);font-weight:900;}
+  .slot .dot.up1{top:-2px;}
+  .slot .dot.up2{top:-9px;}
+  .slot .dot.down1{bottom:-3px;}
+  .slot .acc{font-size:11px;color:var(--sky);font-weight:800;margin-left:1px;}
+  .slot .chingchab{font-size:9.5px;color:#628070;margin-top:1px;}
+  .slot .lyric{
+    margin-top:3px;width:100%;border:none;border-top:1px dashed var(--line);background:transparent;
+    text-align:center;font-size:11px;color:var(--ink-soft);font-family:'Sarabun';padding-top:2px;
+  }
+  .slot .lyric::placeholder{color:#4B6357;}
+  .slot .lyric:focus{outline:none;border-top-color:var(--jade);color:var(--ink);}
+  .slot.fourth{border-right-color:var(--amber-deep);}
+
+  /* legend */
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--ink-soft);margin-top:10px;}
+  .legend b{color:var(--ink);}
+
+  /* ---------- staff ---------- */
+  .staff-scroll{overflow-x:auto;padding:6px 0 2px;}
+  svg.staff{display:block;}
+  .staff-lyric{
+    font-family:'Sarabun';font-size:12px;fill:var(--ink-soft);text-anchor:middle;
+  }
+
+  /* ---------- sidebar ---------- */
+  .tabbar{display:flex;gap:6px;padding:10px 12px 0;}
+  .tabbtn{flex:1;padding:8px 6px;border-radius:7px 7px 0 0;border:none;background:var(--panel-alt);color:var(--ink-soft);
+    font-family:'Kanit';font-weight:700;font-size:13px;cursor:pointer;}
+  .tabbtn.active{background:var(--jade);color:#06231A;}
+  .palette{padding:12px 14px;}
+  .oct-group{margin-bottom:10px;}
+  .oct-label{font-size:10.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+  .oct-label .swatch{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .note-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .note-btn{
+    position:relative;border:1px solid var(--line);background:var(--panel-alt);border-radius:8px;padding:8px 0 6px;
+    font-family:'Kanit';font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;transition:.12s;
+  }
+  .note-btn:hover{border-color:var(--amber);transform:translateY(-1px);}
+  .note-btn .dd{position:absolute;left:50%;transform:translateX(-50%);font-size:9px;color:var(--ember);font-weight:900;}
+  .note-btn .dd.up1{top:0;}
+  .note-btn .dd.up2{top:-6px;}
+  .note-btn .dd.down1{bottom:0;}
+  .row-tools{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px;}
+  .west-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px 6px;}
+  .west-btn{border:1px solid var(--line);background:var(--panel-alt);border-radius:8px;padding:8px 0;font-family:'Kanit';font-weight:700;
+    color:var(--ink);font-size:15px;cursor:pointer;}
+  .west-btn:hover{border-color:var(--jade);}
+  .west-controls{padding:6px 14px 16px;display:flex;flex-direction:column;gap:10px;}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .seg button{flex:1;border:none;background:var(--panel-alt);color:var(--ink);padding:7px 0;font-family:'Kanit';font-weight:700;cursor:pointer;font-size:13px;}
+  .seg button.active{background:var(--jade);color:#06231A;}
+  .mini-label{font-size:10.5px;font-weight:700;color:var(--ink-soft);}
+
+  /* duration palette */
+  .dur-panel{padding:12px 14px;border-top:1px solid var(--line);}
+  .dur-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+  .dur-btn{border:1px solid var(--line);background:var(--panel-alt);border-radius:8px;padding:7px 0;cursor:pointer;font-size:18px;color:var(--ink);}
+  .dur-btn.active{background:var(--amber);border-color:var(--amber);color:#241a02;}
+  .dur-name{font-size:9.5px;color:var(--ink-soft);text-align:center;margin-top:2px;}
+
+  .storage-list{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+  .storage-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid var(--line);
+    border-radius:8px;font-size:12.5px;background:var(--panel-alt);gap:8px;}
+  .storage-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .storage-item em{color:var(--amber);font-style:normal;font-size:11px;}
+  .storage-item button{border:none;background:var(--jade-dim);color:var(--jade);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;margin-left:2px;}
+  .storage-item button:last-child{background:#3A1712;color:var(--ember);}
+
+  footer.hintbar{
+    text-align:center;color:var(--ink-soft);font-size:11.5px;padding:14px;
+  }
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(4,8,6,.6);display:none;align-items:center;justify-content:center;z-index:50;}
+  .modal-bg.show{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+  .modal h3{margin:0 0 12px;font-size:16px;color:var(--jade);font-family:'Kanit';}
+  .modal .btn{margin-top:14px;margin-right:6px;}
+
+  @media (max-width:880px){
+    .col-side{position:static;flex:1 1 100%;order:1;}
+    .col-main{order:2;}
+    main{flex-direction:column;}
+  }
+
+  /* ---------- Mapping panel: dock bar + floating (pop-out) mode ---------- */
+  .dock-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 10px;background:var(--panel-alt);border:1px solid var(--line);border-bottom:none;
+    border-radius:10px 10px 0 0;user-select:none;
+  }
+  .dock-bar .dock-title{font-family:'Kanit';font-weight:700;font-size:12px;color:var(--jade);display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .dock-bar .btn{white-space:nowrap;}
+  .col-side.floating{
+    position:fixed !important;z-index:70;
+    width:300px;height:560px;min-width:230px;min-height:220px;max-width:94vw;max-height:92vh;
+    overflow-y:auto;overflow-x:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.65);border-radius:12px;
+  }
+  .col-side.floating .dock-bar{
+    cursor:move;background:var(--jade-dim);border-radius:12px 12px 0 0;position:sticky;top:0;z-index:2;
+  }
+  .col-side.floating .dock-bar .dock-title{color:var(--jade);}
+  .col-side.floating .panel-body{padding:9px 10px;box-sizing:border-box;}
+  .col-side.floating .note-btn{padding:6px 0 4px;font-size:14px;}
+  .col-side.floating .note-grid{gap:4px;}
+  .col-side.floating .dur-btn{padding:5px 0;font-size:15px;}
+  .col-side.floating .west-btn{padding:6px 0;font-size:13px;}
+  .col-side.floating .west-grid{gap:4px;}
+  .col-side.floating .storage-list{max-height:110px;}
+  .col-side.floating .panel-head h2{font-size:13px;}
+  .col-side.floating .tabbtn{font-size:12px;padding:7px 4px;}
+  .col-side.floating,
+  .col-side.floating .panel,
+  .col-side.floating .panel *{box-sizing:border-box;}
+  .col-side.floating .note-grid,
+  .col-side.floating .west-grid,
+  .col-side.floating .dur-grid{min-width:0;}
+  .col-side.floating .row-tools{padding:0 10px 10px;}
+  .col-side.floating .row-tools .btn{font-size:11.5px;padding:5px 8px;}
+  .col-side.floating .panel{width:100%;}
+  /* resize handle, only shown while floating */
+  .resize-handle{
+    display:none;position:absolute;right:2px;bottom:2px;width:16px;height:16px;
+    cursor:nwse-resize;z-index:3;border-radius:3px;
+    background:linear-gradient(135deg,transparent 0 45%,var(--jade) 45% 55%,transparent 55% 100%),
+               linear-gradient(135deg,transparent 0 65%,var(--jade) 65% 75%,transparent 75% 100%);
+  }
+  .col-side.floating .resize-handle{display:block;}
+
+  /* ---------- Print: only notation + song title, Thai/สากล chosen version ---------- */
+  .print-title{display:none;}
+  .print-meta{display:none;}
+  @media print{
+    @page{ size:auto; margin:14mm 12mm; }
+    body{background:#fff;color:#000;}
+    header.top,.transport,.col-side,.dock-bar,footer.hintbar,.modal-bg{display:none !important;}
+    main{padding:0;gap:0;display:block;}
+    .col-main{gap:0;display:block;}
+    .panel{box-shadow:none;border:none;background:#fff;border-radius:0;margin-bottom:10px;}
+    .panel-head{display:none;}
+    .panel-body{padding:0;}
+    .print-title{
+      display:block;font-family:'Kanit',sans-serif;font-weight:800;font-size:32px;color:#000;
+      margin:0 0 2px;padding:0;
+    }
+    .print-meta{
+      display:block;font-family:'Sarabun',sans-serif;font-size:10px;color:#333;
+      margin:0 0 12px;padding:0;
+    }
+
+    /* 8/1บรรทัด*/
+    .measures-row{
+      grid-template-columns:repeat(8, 1fr) !important;
+      overflow:visible !important;
+      width:100% !important;
+      border-color:#000 !important;
+    }
+    .measure{min-width:0 !important;border-right-color:#000 !important;}
+    .measure:nth-child(4n){border-right:2px solid #000 !important;}
+    .measure:last-child{border-right:none !important;}
+    .thon-block{page-break-inside:avoid;break-inside:avoid;margin-bottom:22px;}
+    .measures-row,.measure,.slot{background:#fff !important;}
+    .slot{border-right-color:#bbb !important;}
+    .slot .num{display:none;}
+    .slot .syl,.slot .dot,.slot .acc,.slot .chingchab,{color:#000 !important;}
+    .slot .lyric{color:#000 !important;border-top-color:#999 !important;background:transparent !important;
+      -webkit-appearance:none;appearance:none;}
+    .legend{color:#333;page-break-inside:avoid;break-inside:avoid;}
+    body.print-thai .west-print-panel{display:none !important;}
+    body.print-west .thai-print-panel{display:none !important;}
+
+    /* The staff SVG is drawn at a fixed pixel width sized for on-screen scrolling
+       (one system = 8 ห้อง). Scale the whole thing down to the page width instead
+       of letting it run off the paper — the viewBox keeps everything proportional
+       and legible, it just prints smaller. */
+    .staff-scroll{overflow:visible !important;}
+    svg.staff{
+      width:100% !important;height:auto !important;max-width:100% !important;
+      display:block;
+    }
+    svg.staff *{fill:#000 !important;stroke:#000 !important;}
+    .staff-lyric{fill:#000 !important;}
+  }
+
+  /* ---------- PDF export snapshot mode (screen-mode twin of the @media print rules above,
+     used while html2canvas captures the page so we don't need a print dialog) ---------- */
+  body.exporting{background:#fff;color:#000;}
+  body.exporting header.top,body.exporting .transport,body.exporting .col-side,
+  body.exporting .dock-bar,body.exporting footer.hintbar,body.exporting .modal-bg{display:none !important;}
+  body.exporting main{padding:0;gap:0;display:block;width:900px;margin:0 auto;}
+  body.exporting .col-main{gap:0;display:block;}
+  body.exporting .panel{box-shadow:none;border:none;background:#fff;border-radius:0;margin-bottom:10px;}
+  body.exporting .panel-head{display:none;}
+  body.exporting .panel-body{padding:0;}
+  body.exporting .print-title{
+    display:block;font-family:'Kanit',sans-serif;font-weight:800;font-size:32px;color:#000;
+    margin:0 0 4px;padding:0;
+  }
+  body.exporting .print-meta{
+    display:block;font-family:'Sarabun',sans-serif;font-size:10px;color:#333;
+    margin:0 0 12px;padding:0;
+  }
+  body.exporting .measures-row{
+    grid-template-columns:repeat(8, 1fr) !important;
+    overflow:visible !important;
+    width:100% !important;
+    border-color:#000 !important;
+  }
+  body.exporting .measure{min-width:0 !important;
+    width:100 !important;border-right-color:#000 !important;}
+  
+ body.exporting .slot {
+  height: auto !important;
+  min-height: 85px !important;
+  padding-bottom: 6px !important;
+  box-sizing: border-box !important;
+}
+
+  body.exporting .slot{border-right-color:#bbb !important;}
+  body.exporting .slot .num{display:none;}
+  body.exporting .slot .syl,body.exporting .slot .dot,body.exporting .slot .acc,
+body.exporting .slot .chingchab {color: #000 !important;}
+
+body.exporting .thon-title, .thon-title { display: none !important; }
+  body.exporting .legend{color:#333;}
+  body.exporting.print-thai .west-print-panel{display:none !important;}
+  body.exporting.print-west .thai-print-panel{display:none !important;}
+  body.exporting .staff-scroll{overflow:visible !important;}
+  body.exporting svg.staff{
+    width:100% !important;height:auto !important;max-width:100% !important;
+    display:block;
+  }
+  body.exporting svg.staff *{fill:#000 !important;stroke:#000 !important;}
+  body.exporting .staff-lyric{fill:#000 !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+   <div class="brand">
+    <img src="Logo.png" alt="Logo" style="height: 70px; width: auto;">
+</div>
+
+    <input type="text" id="titleInput" placeholder="ชื่อเพลง...">
+    <select id="instrumentSel"></select>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="btnNew">✚ เขียนใหม่</button>
+      <button class="btn btn-ghost" id="btnOpen">📂 เปิดไฟล์ / คลัง</button>
+      <button class="btn btn-gold" id="btnSave">💾 บันทึกลงเครื่อง</button>
+      <button class="btn btn-ghost" id="btnPrint">📄 Export PDF</button>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+    </div>
+  </header>
+
+  <div class="transport">
+    <button class="play-btn" id="btnPlay" title="เล่น/หยุด">▶</button>
+    <div class="grp"><label>ความเร็ว</label>
+      <input type="range" id="bpmRange" min="30" max="200" value="90">
+      <input type="number" id="bpmNum" min="30" max="200" value="90"><span>BPM</span>
+    </div>
+    <div class="grp"><label>จังหวะ</label>
+      <select id="timeSig"><option value="2/4">2/4</option><option value="4/4">4/4</option></select>
+    </div>
+    <div class="grp">
+      <label>ห้อง</label>
+      <button class="btn btn-teal btn-sm" id="btnAddMeasure" title="เพิ่มห้อง">➕</button>
+      <button class="btn btn-outline btn-sm" id="btnRemoveMeasure" title="ลบห้องท้าย">➖</button>
+      <span class="hint"><b id="measureCount">0</b> ห้อง (<span id="slotCount">0</span> ช่อง)</span>
+    </div>
+    <div class="grp"><label>ชั้น</label>
+      <select id="chanLevel">
+        <option value="1">ชั้นเดียว</option>
+        <option value="2" selected>สองชั้น</option>
+        <option value="3">สามชั้น</option>
+      </select>
+    </div>
+    <div class="grp"><label>ตำแหน่ง</label><span id="posLabel">ห้อง 1 · ช่อง 1</span></div>
+    <div class="grp" style="margin-left:auto">
+     
+    </div>
+  </div>
+
+  <main>
+    <div class="print-title" id="printTitle"></div>
+    <div class="print-meta" id="printMeta"></div>
+    <div class="col-side" id="colSide">
+      <div class="dock-bar" id="dockBar">
+        <span class="dock-title">🧭 โน้ต</span>
+        <button class="btn btn-outline btn-sm" id="btnDockToggle" title="ดึง Mapping ออกมาเป็นหน้าต่างลอย ย้ายได้ทั่วจอ">-</button>
+      </div>
+      <div class="resize-handle" id="resizeHandle" title="ลากเพื่อปรับขนาดหน้าต่าง"></div>
+      <div class="panel">
+        <div class="tabbar">
+          <button class="tabbtn active" id="tabThai">โน้ตไทย</button>
+          <button class="tabbtn" id="tabWest">โน้ตสากล</button>
+        </div>
+
+        <!-- THAI PALETTE -->
+        <div id="paletteThai" class="palette">
+          <div class="oct-group">
+            <div class="oct-label"><span class="swatch" style="background:var(--ember)"></span>สูงสุด</div>
+            <div class="note-grid" data-oct="2"></div>
+          </div>
+          <div class="oct-group">
+            <div class="oct-label"><span class="swatch" style="background:var(--amber)"></span>สูง</div>
+            <div class="note-grid" data-oct="1"></div>
+          </div>
+          <div class="oct-group">
+            <div class="oct-label"><span class="swatch" style="background:var(--jade)"></span>กลาง</div>
+            <div class="note-grid" data-oct="0"></div>
+          </div>
+          <div class="oct-group">
+            <div class="oct-label"><span class="swatch" style="background:var(--sky)"></span>ต่ำ</div>
+            <div class="note-grid" data-oct="-1"></div>
+          </div>
+        </div>
+
+        <!-- WESTERN PALETTE -->
+        <div id="paletteWest" class="palette" style="display:none;padding-top:4px;">
+          <div class="mini-label" style="padding:0 14px;">ตัวโน้ต</div>
+          <div class="west-grid" id="westNoteGrid"></div>
+          <div class="west-controls">
+            <div>
+              <div class="mini-label">เครื่องหมาย</div>
+              <div class="seg" id="accSeg">
+                <button data-acc="-1">♭</button>
+                <button data-acc="0" class="active">♮</button>
+                <button data-acc="1">#</button>
+              </div>
+            </div>
+            <div>
+              <div class="mini-label">ออกเทฟ (C4 = กลาง)</div>
+              <div class="seg" id="octSeg">
+                <button data-woct="3">3</button>
+                <button data-woct="4" class="active">4</button>
+                <button data-woct="5">5</button>
+                <button data-woct="6">6</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dur-panel">
+          <div class="mini-label" style="margin-bottom:6px;">ความยาวตัวโน้ต / ตัวหยุด</div>
+          <div class="dur-grid" id="durGrid"></div>
+        </div>
+
+        <div class="row-tools">
+          <button class="btn btn-outline btn-sm" id="btnRest">– ใส่ตัวหยุด</button>
+          <button class="btn btn-outline btn-sm" id="btnOctUp">▲ สูงขึ้น</button>
+          <button class="btn btn-outline btn-sm" id="btnOctDown">▼ ต่ำลง</button>
+          <button class="btn btn-outline btn-sm" id="btnSharp">#</button>
+          <button class="btn btn-outline btn-sm" id="btnFlat">♭</button>
+          <button class="btn btn-outline btn-sm" id="btnNatural">♮</button>
+          <button class="btn btn-outline btn-sm" id="btnClear">🗑 ลบช่อง</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="col-main">
+
+      <div class="panel thai-print-panel">
+        <div class="panel-head">
+          <h2>🥁 โน้ตไทย <span class="tag">กระดาษไทยเต็มจอ</span></h2>
+          <div class="hint">คลิกช่องเพื่อเลือก แล้วกดตัวโน้ตด้านซ้าย หรือพิมพ์: 1 2 3 4 5 6 7 = ด ร ม ฟ ซ ล ท · Shift=สูง · Ctrl=ต่ำ · เว้นวรรค/‑ = ขีด · Tab=ห้องถัดไป · Enter=บรรทัดใหม่</div>
+        </div>
+        <div class="panel-body" id="thaiGridWrap"></div>
+      </div>
+
+      <div class="panel west-print-panel">
+        <div class="panel-head">
+          <h2>🎼 โน้ตสากล <span class="tag amber">แปลงโน้ตอัตโนมัติ</span></h2>
+          <div class="hint" id="staffHint">อ่านตามกระดาษไทยทันที</div>
+        </div>
+        <div class="panel-body">
+          <div class="staff-scroll"><svg id="staffSvg" class="staff" height="168"></svg></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="hintbar">NoteTH · เขียนโน้ตดนตรีไทยและสากลในที่เดียว 
+    <br> Version 1.0.0 พัฒนาโดย TeangNaStudioTream &copy;2026
+  </br>
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">แจ้งเตือน</h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  "use strict";
+  /* ================= LOCAL STORAGE (on-device only, no cloud) ================= */
+  const SONGS_KEY = 'noteth_songs_v1';
+  function loadSongsMap(){
+    try{ return JSON.parse(localStorage.getItem(SONGS_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function saveSongsMap(map){
+    localStorage.setItem(SONGS_KEY, JSON.stringify(map));
+  }
+
+  /* ================= THEORY / MAPPING ================= */
+  const DEGREES = ['ด','ร','ม','ฟ','ซ','ล','ท'];
+  const LETTERS = ['C','D','E','F','G','A','B'];
+  const NATURAL_ST = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const BASE_ST = DEGREES.map((d,i)=>NATURAL_ST[LETTERS[i]] + (LETTERS[i]==='F'?1:0)); // ฟ defaults to F#
+  const STEP = {C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+
+  function accidentalLabel(diff){
+    if(diff>=2) return '𝄪';
+    if(diff===1) return '#';
+    if(diff===-1) return '♭';
+    if(diff<=-2) return '𝄫';
+    return '';
+  }
+
+  const INSTRUMENTS = [
+    {v:'ranad_ek', l:'ระนาดเอก'},
+    {v:'ranad_thum', l:'ระนาดทุ้ม'},
+    {v:'ranad_ek_lek', l:'ระนาดเอกเหล็ก'},
+    {v:'ranad_thum_lek', l:'ระนาดทุ้มเหล็ก'},
+    {v:'khong_yai', l:'ฆ้องวงใหญ่'},
+    {v:'khong_lek', l:'ฆ้องวงเล็ก'},
+    {v:'pi_nai', l:'ปี่ใน'},
+    {v:'sor_duang', l:'ซอด้วง'},
+    {v:'sor_u', l:'ซออู้'},
+    {v:'jakhe', l:'จะเข้'},
+    {v:'khlui', l:'ขลุ่ยเพียงออ'},
+    {v:'thon_rammana', l:'โทน-รำมะนา'},
+    {v:'ching', l:'ฉิ่ง'},
+  ];
+  function instrumentLabel(v){ const f=INSTRUMENTS.find(i=>i.v===v); return f?f.l:v; }
+
+  /* ================= DURATION SYSTEM ================= */
+  // units = how many 16th-note grid slots the note/rest occupies
+  const DUR_OPTIONS = [
+    {units:16, glyph:'𝅝', name:'ตัวกลม'},
+    {units:8,  glyph:'𝅗𝅥', name:'ตัวขาว'},
+    {units:4,  glyph:'♩', name:'ตัวดำ'},
+    {units:2,  glyph:'♪', name:'เขบ็ต 1 ชั้น'},
+    {units:1,  glyph:'𝅘𝅥𝅯', name:'เขบ็ต 2 ชั้น'},
+  ];
+  let curDurUnits = 1;
+
+  // OFFSET: Thai rhythm accent falls on the 4th slot of every ห้อง (ฉับ).
+  // In western counting that 4th slot IS beat "1" — the preceding 3 slots
+  // of the first ห้อง are the pickup "e & a". So the first western beat
+  // begins at global slot index 3, not 0.
+  const OFFSET = 3;
+
+  function beatKeyOf(idx){
+    if(idx<OFFSET) return 'pickup';
+    return Math.floor((idx-OFFSET)/4);
+  }
+  function computeBarlines(total){
+    const beatsPerMeasure = parseInt((state.timeSig||'2/4').split('/')[0],10) || 2;
+    const arr=[];
+    let b = OFFSET;
+    while(b<total){ arr.push(b); b += 4*beatsPerMeasure; }
+    return arr;
+  }
+  function pow2le(x){ let p=16; while(p>x) p/=2; return Math.max(1,p); }
+  function unitsToBarEnd(idx, barlines, total){
+    if(idx<OFFSET) return OFFSET-idx;
+    for(const b of barlines){ if(b>idx) return b-idx; }
+    return total-idx;
+  }
+  function decompose(startIdx, totalUnits, barlines, total){
+    const pieces=[]; let idx=startIdx, remaining=totalUnits;
+    let guard=0;
+    while(remaining>0 && guard++<64){
+      const toBar = Math.max(1, unitsToBarEnd(idx, barlines, total));
+      const piece = pow2le(Math.min(remaining, toBar));
+      pieces.push({startIdx:idx, units:piece});
+      idx += piece; remaining -= piece;
+    }
+    return pieces;
+  }
+
+  /* ================= STATE ================= */
+  let state = {
+    title:'เพลงของฉัน',
+    bpm:90,
+    timeSig:'2/4',
+    chanLevel:2, // 1=ชั้นเดียว 2=สองชั้น 3=สามชั้น — controls how often ฉิ่ง/ฉับ is marked
+    instrument: INSTRUMENTS[0].v,
+    notes: [] // {deg:0-6|null, alter:number, oct:-1..2, lyric:string, tie:boolean}
+  };
+  function blankNote(){ return {deg:null, alter:0, oct:0, lyric:'', tie:false}; }
+  function initSong(measures){
+    state.notes = [];
+    for(let i=0;i<measures*4;i++) state.notes.push(blankNote());
+  }
+  initSong(4);
+
+  let selected = 0;
+  let paletteMode = 'thai'; // 'thai' | 'west'
+  let westSel = {letter:'C', acc:0, oct:4};
+  let playing = false;
+  let audioCtx = null;
+  let playTimer = null;
+  let currentPlayingIdx = -1;
+
+  /* ================= DOM refs ================= */
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  const thaiGridWrap = $('#thaiGridWrap');
+  const staffSvg = $('#staffSvg');
+  const posLabel = $('#posLabel');
+  const measureCountEl = $('#measureCount');
+  const slotCountEl = $('#slotCount');
+
+  /* ================= INSTRUMENT SELECT ================= */
+  const instrumentSel = $('#instrumentSel');
+  INSTRUMENTS.forEach(ins=>{
+    const o = document.createElement('option');
+    o.value = ins.v; o.textContent = ins.l;
+    instrumentSel.appendChild(o);
+  });
+  instrumentSel.value = state.instrument;
+  instrumentSel.addEventListener('change', ()=>{ state.instrument = instrumentSel.value; });
+
+  /* ================= DURATION PALETTE ================= */
+  const durGrid = $('#durGrid');
+  function buildDurPalette(){
+    durGrid.innerHTML='';
+    DUR_OPTIONS.forEach(opt=>{
+      const wrap = document.createElement('div');
+      const b = document.createElement('button');
+      b.className='dur-btn mus'+(opt.units===curDurUnits?' active':'');
+      b.textContent = opt.glyph;
+      b.title = opt.name;
+      b.addEventListener('click', ()=>{ curDurUnits = opt.units; buildDurPalette(); });
+      wrap.appendChild(b);
+      const nm = document.createElement('div'); nm.className='dur-name'; nm.textContent=opt.name;
+      wrap.appendChild(nm);
+      durGrid.appendChild(wrap);
+    });
+  }
+  buildDurPalette();
+
+  /* ================= BUILD PALETTES ================= */
+  function buildThaiPalette(){
+    [2,1,0,-1].forEach(oct=>{
+      const grid = document.querySelector(`.note-grid[data-oct="${oct}"]`);
+      grid.innerHTML='';
+      DEGREES.forEach((d,i)=>{
+        const b = document.createElement('button');
+        b.className='note-btn';
+        let dd='';
+        if(oct===2) dd = `<span class="dd up2">••</span>`;
+        else if(oct===1) dd = `<span class="dd up1">•</span>`;
+        else if(oct===-1) dd = `<span class="dd down1">•</span>`;
+        b.innerHTML = dd + d;
+        b.addEventListener('click', ()=>{
+          placeAttack({deg:i, alter:0, oct:oct});
+        });
+        grid.appendChild(b);
+      });
+    });
+  }
+
+  function buildWestPalette(){
+    const grid = $('#westNoteGrid');
+    grid.innerHTML='';
+    LETTERS.forEach(letter=>{
+      const b = document.createElement('button');
+      b.className='west-btn';
+      b.textContent = letter;
+      b.addEventListener('click', ()=>{
+        westSel.letter = letter;
+        applyWestSelection();
+      });
+      grid.appendChild(b);
+    });
+    $$('#accSeg button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('#accSeg button').forEach(x=>x.classList.remove('active'));
+        btn.classList.add('active');
+        westSel.acc = parseInt(btn.dataset.acc,10);
+      });
+    });
+    $$('#octSeg button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('#octSeg button').forEach(x=>x.classList.remove('active'));
+        btn.classList.add('active');
+        westSel.oct = parseInt(btn.dataset.woct,10);
+      });
+    });
+  }
+
+  function applyWestSelection(){
+    const degreeIndex = LETTERS.indexOf(westSel.letter);
+    const combined = NATURAL_ST[westSel.letter] + westSel.acc;
+    const alter = combined - BASE_ST[degreeIndex];
+    const octMap = {3:-1,4:0,5:1,6:2};
+    placeAttack({deg:degreeIndex, alter:alter, oct: octMap[westSel.oct] ?? 0});
+  }
+
+  buildThaiPalette();
+  buildWestPalette();
+
+  $('#tabThai').addEventListener('click', ()=>{
+    paletteMode='thai';
+    $('#tabThai').classList.add('active'); $('#tabWest').classList.remove('active');
+    $('#paletteThai').style.display=''; $('#paletteWest').style.display='none';
+  });
+  $('#tabWest').addEventListener('click', ()=>{
+    paletteMode='west';
+    $('#tabWest').classList.add('active'); $('#tabThai').classList.remove('active');
+    $('#paletteWest').style.display=''; $('#paletteThai').style.display='none';
+  });
+
+  /* ================= NOTE EDIT HELPERS ================= */
+  function attackIndexOf(idx){
+    let i=idx;
+    while(i>0 && state.notes[i] && state.notes[i].deg===null && state.notes[i].tie) i--;
+    return i;
+  }
+  function placeAttack(partial){
+    const units = curDurUnits;
+    const idx = selected;
+    if(idx>=state.notes.length) return;
+    const lyric = (state.notes[idx] && state.notes[idx].deg!==null) ? state.notes[idx].lyric : '';
+    state.notes[idx] = Object.assign(blankNote(), partial, {tie:false, lyric});
+    for(let k=1;k<units;k++){
+      const j=idx+k;
+      if(j>=state.notes.length) break;
+      state.notes[j] = {deg:null,alter:0,oct:0,lyric:'',tie:true};
+    }
+    selected = Math.min(idx+units, state.notes.length-1);
+    previewNote(state.notes[idx]);
+    renderAll();
+  }
+  function previewNote(note){
+    if(!note || note.deg===null) return;
+    ensureAudio();
+    playTone(midiFreq(note), 0.28);
+  }
+  function placeRest(){
+    const units = curDurUnits;
+    const idx = selected;
+    for(let k=0;k<units;k++){
+      const j = idx+k;
+      if(j>=state.notes.length) break;
+      state.notes[j] = blankNote();
+    }
+    selected = Math.min(idx+units, state.notes.length-1);
+    renderAll();
+  }
+  function clearEvent(idx){
+    const start = attackIndexOf(idx);
+    let end = start+1;
+    while(end<state.notes.length && state.notes[end].deg===null && state.notes[end].tie) end++;
+    for(let i=start;i<end;i++) state.notes[i]=blankNote();
+    renderAll();
+  }
+  function selectSlot(idx){
+    selected = idx;
+    renderAll();
+  }
+
+  $('#btnRest').addEventListener('click', ()=>{ placeRest(); });
+  $('#btnClear').addEventListener('click', ()=>{ clearEvent(selected); });
+  $('#btnOctUp').addEventListener('click', ()=>{
+    const i = attackIndexOf(selected); const n = state.notes[i]; if(!n || n.deg===null) return;
+    n.oct = Math.min(2, n.oct+1); renderAll();
+  });
+  $('#btnOctDown').addEventListener('click', ()=>{
+    const i = attackIndexOf(selected); const n = state.notes[i]; if(!n || n.deg===null) return;
+    n.oct = Math.max(-1, n.oct-1); renderAll();
+  });
+  $('#btnSharp').addEventListener('click', ()=>{
+    const i = attackIndexOf(selected); const n = state.notes[i]; if(!n || n.deg===null) return;
+    n.alter = Math.min(2, n.alter+1); renderAll();
+  });
+  $('#btnFlat').addEventListener('click', ()=>{
+    const i = attackIndexOf(selected); const n = state.notes[i]; if(!n || n.deg===null) return;
+    n.alter = Math.max(-2, n.alter-1); renderAll();
+  });
+  $('#btnNatural').addEventListener('click', ()=>{
+    const i = attackIndexOf(selected); const n = state.notes[i]; if(!n || n.deg===null) return;
+    n.alter = NATURAL_ST[LETTERS[n.deg]] - BASE_ST[n.deg]; renderAll();
+  });
+
+  /* ================= MEASURE STRUCTURE ================= */
+  $('#btnAddMeasure').addEventListener('click', ()=>{
+    for(let i=0;i<4;i++) state.notes.push(blankNote());
+    renderAll();
+  });
+  $('#btnRemoveMeasure').addEventListener('click', ()=>{
+    if(state.notes.length<=4) return;
+    state.notes.splice(state.notes.length-4,4);
+    if(selected>=state.notes.length) selected=state.notes.length-1;
+    renderAll();
+  });
+
+  /* ================= RENDER: THAI GRID ================= */
+  // ฉิ่ง/ฉับ marking depends on the rhythmic "ชั้น" (level) of the piece.
+  // Every ห้อง is 4 slots; slot index 3 (the 4th slot, 0-based) is always the accent ("ตก").
+  //   ชั้นเดียว : | ฉิ่ง ฉับ ฉิ่ง ฉับ |            — every slot in the ห้อง is marked
+  //   สองชั้น   : | -    ฉิ่ง -    ฉับ |            — only slots 1 and 3 are marked
+  //   สามชั้น   : | -  -  -  ฉิ่ง | -  -  -  ฉับ |  — only slot 3, alternating every OTHER ห้อง
+  function chingLabelFor(globalIdx, level){
+    const measureIdx = Math.floor(globalIdx/4);
+    const slotInMeasure = globalIdx%4;
+    if(level===1){
+      return slotInMeasure%2===0 ? 'ฉิ่ง' : 'ฉับ';
+    }
+    if(level===2){
+      if(slotInMeasure===1) return 'ฉิ่ง';
+      if(slotInMeasure===3) return 'ฉับ';
+      return '-';
+    }
+    // level 3
+    if(slotInMeasure===3) return (measureIdx%2===0) ? 'ฉิ่ง' : 'ฉับ';
+    return '-';
+  }
+  function renderThaiGrid(){
+    thaiGridWrap.innerHTML='';
+    const perLine = 8;
+    const measures = [];
+    for(let i=0;i<state.notes.length;i+=4) measures.push(state.notes.slice(i,i+4));
+
+    for(let lineStart=0; lineStart<measures.length; lineStart+=perLine){
+      const block = document.createElement('div');
+      //block.className='thon-block';
+      const lineMeasures = measures.slice(lineStart, lineStart+perLine);
+      const title = document.createElement('div');
+      title.className='thon-title';
+      title.textContent = `ท่อน ${Math.floor(lineStart/perLine)+1} · ห้อง ${lineStart+1}–${lineStart+lineMeasures.length}`;
+      block.appendChild(title);
+
+      const row = document.createElement('div');
+      row.className='measures-row';
+      // Force exactly `perLine` (8) measures across one visual row, joined together —
+      // measures 9-16 always start a new row below, never wrap mid-row on narrow screens.
+      row.style.gridTemplateColumns = `repeat(${perLine}, minmax(150px, 1fr))`;
+
+      lineMeasures.forEach((measure, mi)=>{
+        const measureGlobalIndex = lineStart+mi;
+        const mDiv = document.createElement('div');
+        mDiv.className='measure';
+        measure.forEach((note, si)=>{
+          const globalIdx = measureGlobalIndex*4+si;
+          const slot = document.createElement('div');
+          slot.className='slot'+(si===3?' fourth':'')+(globalIdx===selected?' selected':'')+(globalIdx===currentPlayingIdx?' playing':'');
+          slot.dataset.idx = globalIdx;
+
+          const num = document.createElement('div');
+          num.className='num';
+          num.textContent = globalIdx+1;
+          slot.appendChild(num);
+
+          const wrap = document.createElement('div');
+          wrap.className='syl-wrap';
+          const sylSpan = document.createElement('span');
+          if(note.deg!==null){
+            sylSpan.className='syl'; sylSpan.textContent = DEGREES[note.deg];
+            if(note.oct===1){ const d=document.createElement('span'); d.className='dot up1'; d.textContent='•'; wrap.appendChild(d); }
+            if(note.oct===2){ const d=document.createElement('span'); d.className='dot up2'; d.textContent='••'; wrap.appendChild(d); }
+            if(note.oct===-1){ const d=document.createElement('span'); d.className='dot down1'; d.textContent='•'; wrap.appendChild(d); }
+          } else if(note.tie){
+            sylSpan.className='syl tie'; sylSpan.textContent='-';
+          } else {
+            sylSpan.className='syl rest'; sylSpan.textContent='–';
+          }
+          wrap.appendChild(sylSpan);
+          if(note.deg!==null){
+            // Show the accidental as the real distance from the natural (western) pitch —
+            // matching what's drawn on the staff — rather than the raw alter value. ฟ is
+            // stored with a baked-in +1 (F#) by default, so raw alter alone would mislabel it.
+            const diff = (BASE_ST[note.deg] + note.alter) - NATURAL_ST[LETTERS[note.deg]];
+            if(diff!==0){
+              const acc=document.createElement('span'); acc.className='acc';
+              acc.textContent = accidentalLabel(diff);
+              wrap.appendChild(acc);
+            }
+          }
+          slot.appendChild(wrap);
+
+          const cc = document.createElement('div');
+          cc.className='chingchab';
+          cc.textContent = chingLabelFor(globalIdx, state.chanLevel);
+          slot.appendChild(cc);
+
+          /*const lyric = document.createElement('input');
+          lyric.className='lyric';
+          lyric.type='text';
+          lyric.placeholder='เนื้อร้อง';
+          lyric.value = note.lyric||'';
+          lyric.addEventListener('click', e=>e.stopPropagation());
+          lyric.addEventListener('input', e=>{ state.notes[globalIdx].lyric = e.target.value; renderStaff(); });
+          slot.appendChild(lyric);
+          */
+          slot.addEventListener('click', ()=>selectSlot(globalIdx));
+          mDiv.appendChild(slot);
+        });
+        row.appendChild(mDiv);
+      });
+      block.appendChild(row);
+      thaiGridWrap.appendChild(block);
+    }
+
+    const legend = document.createElement('div');
+    legend.className='legend';
+    legend.innerHTML = `<span><b>ช่องที่ 4</b> = จังหวะตก (ตัว “1” สากล)</span><span><b>จุดบน</b> = เสียงสูง</span><span><b>จุดล่าง</b> = เสียงต่ำ</span><span><b>–</b> = หยุด</span><span><b>-</b> = เสียงยาวต่อจากช่องก่อนหน้า</span>`;
+    thaiGridWrap.appendChild(legend);
+
+    measureCountEl.textContent = measures.length;
+    slotCountEl.textContent = state.notes.length;
+  }
+
+  /* ================= EVENTS (for staff) ================= */
+  function buildEvents(){
+    const events = [];
+    const N = state.notes.length;
+    let i=0;
+    while(i<N){
+      const n = state.notes[i];
+      if(n.deg!==null){
+        let j=i+1;
+        while(j<N && state.notes[j].deg===null && state.notes[j].tie) j++;
+        events.push({type:'note', start:i, units:j-i, note:n});
+        i=j;
+      } else {
+        let j=i+1;
+        while(j<N && state.notes[j].deg===null && !state.notes[j].tie) j++;
+        if(j===i) j=i+1;
+        events.push({type:'rest', start:i, units:j-i});
+        i=j;
+      }
+    }
+    return events;
+  }
+
+  /* ================= RENDER: STAFF ================= */
+  function pitchInfo(note){
+    const letter = LETTERS[note.deg];
+    const westOct = {[-1]:3,0:4,1:5,2:6}[note.oct];
+    const absStep = STEP[letter] + westOct*7;
+    const refStep = STEP['B'] + 4*7;
+    const relStep = absStep - refStep;
+    const finalSemitone = BASE_ST[note.deg] + note.alter;
+    const naturalSemitone = NATURAL_ST[letter];
+    const diff = finalSemitone - naturalSemitone;
+    return {relStep, diff};
+  }
+
+  // Pattern rule (จังหวะยก-ตก): within one ห้อง, [ - X - Y ] (rest, note, rest, note,
+  // each exactly 1 sixteenth-slot) must NOT be engraved as rest-16th/note-16th/rest-16th/note-16th.
+  // Instead collapse into two consecutive 8th notes (no printed rests) — much easier to read.
+  function applyYokTok(pieces){
+    const out = [];
+    let i = 0;
+    while(i < pieces.length){
+      const a=pieces[i], b=pieces[i+1], c=pieces[i+2], d=pieces[i+3];
+      if(a && b && c && d &&
+         a.type==='rest' && a.units===1 &&
+         b.type==='note' && b.units===1 &&
+         c.type==='rest' && c.units===1 &&
+         d.type==='note' && d.units===1 &&
+         a.startIdx%4===0 && b.startIdx===a.startIdx+1 &&
+         c.startIdx===a.startIdx+2 && d.startIdx===a.startIdx+3){
+        out.push(Object.assign({}, b, {units:2, yokTok:true}));
+        out.push(Object.assign({}, d, {units:2, yokTok:true}));
+        i += 4;
+        continue;
+      }
+      out.push(pieces[i]); i++;
+    }
+    return out;
+  }
+
+  function renderStaff(){
+    // Wrap the staff into rows, breaking ONLY on real measure barlines so a measure is
+    // never left dangling half-drawn at the edge of a line. Row 0 keeps the pickup
+    // ("e & a") in front of beat 1, same as before — but every row after that starts
+    // clean, right on a barline, with no repeated pickup.
+    const SYSTEM_SLOTS = 32; // target row width in slots (used to size how many measures fit per row)
+    const lineSpacing = 9;
+    const leftPad = 58;
+    const slotWidth = 30;
+    const systemHeight = 190;
+    const N = state.notes.length;
+
+    const barlines = computeBarlines(N);
+    const beatsPerMeasure = parseInt((state.timeSig||'2/4').split('/')[0],10) || 2;
+    const measureLen = 4*beatsPerMeasure;               // slots per western measure
+    const measuresPerRow = Math.max(1, Math.round(SYSTEM_SLOTS/measureLen));
+    const rowLen = measuresPerRow*measureLen;            // slots per row, AFTER row 0's pickup
+
+    // starts[s] = global slot index where row s begins. Row 0 begins at 0 (so it still
+    // carries the pickup, if any); every following row begins exactly on a barline —
+    // that's what stops the new line from re-starting on beat "e".
+    const starts = [0];
+    let next = OFFSET + rowLen;
+    while(next < N){ starts.push(next); next += rowLen; }
+    starts.push(N);
+    const numSystems = Math.max(1, starts.length-1);
+
+    const startX = leftPad+44;
+    const rowSlots = OFFSET + rowLen; // nominal width of a full row (row 0, with its pickup)
+    const width = leftPad + rowSlots*slotWidth + 44;
+    const height = numSystems*systemHeight;
+    staffSvg.setAttribute('width', width);
+    staffSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    staffSvg.setAttribute('height', height);
+    staffSvg.innerHTML='';
+
+    const ns = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs){
+      const e = document.createElementNS(ns, tag);
+      for(const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    const INK='#000000', SOFT='#000000', JADE='#000000', AMBER='#000000', SKY='#000000';
+
+    function sysOf(idx){
+      for(let s=0;s<numSystems;s++){ if(idx<starts[s+1]) return s; }
+      return numSystems-1;
+    }
+    function localIdx(idx){ return idx - starts[sysOf(idx)]; }
+    function midYOf(sys){ return 80 + sys*systemHeight; }
+    function staffLinesYOf(sys){
+      const m = midYOf(sys);
+      return [m-2*lineSpacing, m-lineSpacing, m, m+lineSpacing, m+2*lineSpacing];
+    }
+    function slotCx(idx){ return startX + localIdx(idx)*slotWidth + slotWidth/2 - 5; }
+
+    // Row boundaries (starts[1..numSystems-1]) are always real barlines by construction,
+    // but fold them into the same breakpoint list used for decomposition anyway so
+    // notes/rests never get split awkwardly across a line.
+    const sysBreaks = starts.slice(1, numSystems);
+    const allBreaks = Array.from(new Set([...barlines, ...sysBreaks])).sort((a,b)=>a-b);
+
+    // Draw the 5 lines, clef, barlines and end-cap for every system row.
+    for(let s=0;s<numSystems;s++){
+      const linesY = staffLinesYOf(s);
+      linesY.forEach(y=>{
+        staffSvg.appendChild(el('line',{x1:leftPad-22,y1:y,x2:width-16,y2:y,stroke:INK,'stroke-width':1.2,opacity:.85}));
+      });
+      const clef = el('text',{x:leftPad-16,y:midYOf(s)+17,'font-size':44,fill:JADE,'font-family':'serif'});
+      clef.textContent='𝄞';
+      staffSvg.appendChild(clef);
+
+      if(s===0){
+        const parts = state.timeSig.split('/'); const num=parts[0], den=parts[1];
+        const t1 = el('text',{x:leftPad+18,y:midYOf(0)-3,'font-size':15,'font-weight':800,fill:INK,'text-anchor':'middle'});
+        t1.textContent = num; staffSvg.appendChild(t1);
+        const t2 = el('text',{x:leftPad+18,y:midYOf(0)+16,'font-size':15,'font-weight':800,fill:INK,'text-anchor':'middle'});
+        t2.textContent = den; staffSvg.appendChild(t2);
+      }
+
+      barlines.forEach(b=>{
+        if(b<=0 || b>=N) return;
+        if(sysOf(b)!==s) return;
+        const bx = startX + localIdx(b)*slotWidth - slotWidth*0.18;
+        staffSvg.appendChild(el('line',{x1:bx,y1:linesY[0],x2:bx,y2:linesY[4],stroke:INK,'stroke-width':1.1,opacity:.75}));
+      });
+
+      const isLastSystem = s===numSystems-1;
+      if(isLastSystem){
+        const lastLocal = N - starts[s];
+        const ex = startX + lastLocal*slotWidth - slotWidth*0.18;
+        staffSvg.appendChild(el('line',{x1:ex,y1:linesY[0],x2:ex,y2:linesY[4],stroke:INK,'stroke-width':2.2}));
+        staffSvg.appendChild(el('line',{x1:ex-5,y1:linesY[0],x2:ex-5,y2:linesY[4],stroke:INK,'stroke-width':1}));
+      } else {
+        const ex = startX + (starts[s+1]-starts[s])*slotWidth - slotWidth*0.18;
+        staffSvg.appendChild(el('line',{x1:ex,y1:linesY[0],x2:ex,y2:linesY[4],stroke:INK,'stroke-width':1.1,opacity:.6}));
+      }
+    }
+
+    function drawLedger(cx,y,sys){
+      const linesY = staffLinesYOf(sys);
+      if(y < linesY[0]-0.1){
+        for(let ly=linesY[0]-lineSpacing; ly>=y-0.1; ly-=lineSpacing){
+          staffSvg.appendChild(el('line',{x1:cx-8,y1:ly,x2:cx+8,y2:ly,stroke:INK,'stroke-width':1.1}));
+        }
+      }
+      if(y > linesY[4]+0.1){
+        for(let ly=linesY[4]+lineSpacing; ly<=y+0.1; ly+=lineSpacing){
+          staffSvg.appendChild(el('line',{x1:cx-8,y1:ly,x2:cx+8,y2:ly,stroke:INK,'stroke-width':1.1}));
+        }
+      }
+    }
+    function drawRest(cx, units, sys){
+      const midY = midYOf(sys);
+      const linesY = staffLinesYOf(sys);
+      const glyph = units>=16?'𝄻': units>=8?'𝄼': units>=4?'𝄽': units>=2?'𝄾':'𝄿';
+      const y = units>=8 ? linesY[1]+4 : midY+5;
+      const t = el('text',{x:cx,y,'font-size':21,fill:SOFT,'text-anchor':'middle','font-family':"'Noto Music', serif"});
+      t.textContent = glyph;
+      staffSvg.appendChild(t);
+    }
+    function drawFlagAndStem(e){
+      // dir points from the stem tip back toward the notehead: for stem-up notes the
+      // tip is above the head (smaller y), so dir=+1 (increasing y) walks back down to
+      // the head; for stem-down notes the tip is below the head (larger y), so dir=-1
+      // (decreasing y) walks back up to the head. Every flag - and every extra flag on
+      // 16th notes - must stack along this same head-ward direction so it stays tucked
+      // against the stem instead of overshooting past the tip.
+      const dir = e.up? 1 : -1;
+      const tipY = e.headY + (e.up? -30: 30);
+      staffSvg.appendChild(el('line',{x1:e.stemX,y1:e.headY,x2:e.stemX,y2:tipY,stroke:INK,'stroke-width':1.3}));
+      const count = e.units===1?2:1;
+      const flagSpacing = 7;
+      for(let k=0;k<count;k++){
+        const y0 = tipY + dir*k*flagSpacing;
+        const path = el('path',{d:`M ${e.stemX} ${y0} C ${e.stemX+9} ${y0+dir*3}, ${e.stemX+10} ${y0+dir*11}, ${e.stemX+1} ${y0+dir*15}`,
+          fill:'none', stroke:INK,'stroke-width':1.6,'stroke-linecap':'round'});
+        staffSvg.appendChild(path);
+      }
+    }
+
+    // Flatten events into engraving pieces (split at true measure barlines AND system edges)
+    const events = buildEvents();
+    let renderPieces = [];
+    events.forEach(ev=>{
+      const pieces = decompose(ev.start, ev.units, allBreaks, N);
+      pieces.forEach((p,pi)=>{
+        renderPieces.push({type:ev.type, startIdx:p.startIdx, units:p.units, note:ev.note,
+          eventStart:ev.start, isFirst: pi===0});
+      });
+    });
+    renderPieces = applyYokTok(renderPieces);
+
+    const notePosByIdx = {};
+    const groups = []; let current = [];
+    function flushGroup(){ if(current.length){ groups.push(current); current=[]; } }
+
+    renderPieces.forEach(p=>{
+      const sys = sysOf(p.startIdx);
+      const midY = midYOf(sys);
+      const cx = slotCx(p.startIdx);
+      if(p.type==='rest'){
+        drawRest(cx, p.units, sys);
+        flushGroup();
+        return;
+      }
+      const note = p.note;
+      const {relStep, diff} = pitchInfo(note);
+      const y = midY - relStep*(lineSpacing/2);
+      notePosByIdx[p.startIdx] = {cx, y, sys};
+      drawLedger(cx, y, sys);
+      if(p.isFirst && diff!==0){
+        const acc = el('text',{x:cx-14,y:y+4,'font-size':13,fill:SKY,'font-weight':800,'text-anchor':'middle'});
+        acc.textContent = accidentalLabel(diff);
+        staffSvg.appendChild(acc);
+      }
+      const hollow = p.units>=8;
+      staffSvg.appendChild(el('ellipse',{cx,cy:y,rx:5.4,ry:4.0, fill: hollow?'none':INK, stroke:INK,
+        'stroke-width': hollow?1.6:0, transform:`rotate(-16 ${cx} ${y})`}));
+
+      let up=null, stemX=null;
+      if(p.units>2 && p.units<16){
+        up = y>midY-0.1; stemX = up? cx+5.2 : cx-5.2;
+        staffSvg.appendChild(el('line',{x1:stemX,y1:y,x2:stemX,y2:up?y-30:y+30,stroke:INK,'stroke-width':1.3}));
+        flushGroup();
+      } else if(p.units<=2){
+        up = y>midY-0.1; stemX = up? cx+5.2 : cx-5.2;
+        const entry = {startIdx:p.startIdx, cx, headY:y, stemX, up, units:p.units, beat:beatKeyOf(p.startIdx), sys};
+        if(current.length && current[0].beat===entry.beat && current[0].up===entry.up && current[0].sys===entry.sys){
+          current.push(entry);
+        } else { flushGroup(); current=[entry]; }
+      } else {
+        flushGroup(); // whole note, no stem
+      }
+
+      const coversSel = selected>=p.startIdx && selected<p.startIdx+p.units;
+      const coversPlay = currentPlayingIdx>=p.startIdx && currentPlayingIdx<p.startIdx+p.units;
+      if(coversSel) staffSvg.appendChild(el('circle',{cx,cy:y,r:10.5,fill:'none',stroke:AMBER,'stroke-width':2}));
+      if(coversPlay) staffSvg.appendChild(el('circle',{cx,cy:y,r:10.5,fill:'none',stroke:JADE,'stroke-width':2.4}));
+      if(p.isFirst && note.lyric){
+        const ly = el('text',{x:cx,y:midY+48,class:'staff-lyric'});
+        ly.textContent = note.lyric; staffSvg.appendChild(ly);
+      }
+    });
+    flushGroup();
+
+    // ties between split pieces of the same event (skip if the split crosses a system —
+    // a curved tie can't sensibly connect two different printed lines)
+    const byEvent = {};
+    renderPieces.filter(p=>p.type==='note').forEach(p=>{
+      (byEvent[p.eventStart] = byEvent[p.eventStart]||[]).push(p);
+    });
+    Object.values(byEvent).forEach(list=>{
+      for(let i=0;i<list.length-1;i++){
+        const a = notePosByIdx[list[i].startIdx], b = notePosByIdx[list[i+1].startIdx];
+        if(!a||!b||a.sys!==b.sys) continue;
+        const midx=(a.cx+b.cx)/2, arcY = Math.min(a.y,b.y)-10;
+        staffSvg.appendChild(el('path',{d:`M ${a.cx+4} ${a.y-4} Q ${midx} ${arcY} ${b.cx-4} ${b.y-4}`, fill:'none', stroke:INK,'stroke-width':1.1}));
+      }
+    });
+
+    // beams / flags
+    groups.forEach(g=>{
+      if(g.length>=2){
+        const up = g[0].up;
+        const beamY = up? Math.min(...g.map(x=>x.headY))-30 : Math.max(...g.map(x=>x.headY))+30;
+        g.forEach(x=>{
+          staffSvg.appendChild(el('line',{x1:x.stemX,y1:x.headY,x2:x.stemX,y2:beamY,stroke:INK,'stroke-width':1.3}));
+        });
+        staffSvg.appendChild(el('line',{x1:g[0].stemX,y1:beamY,x2:g[g.length-1].stemX,y2:beamY,stroke:INK,'stroke-width':3.2}));
+        for(let i=0;i<g.length-1;i++){
+          const yy = beamY + (up?6:-6);
+          if(g[i].units===1 && g[i+1].units===1){
+            staffSvg.appendChild(el('line',{x1:g[i].stemX,y1:yy,x2:g[i+1].stemX,y2:yy,stroke:INK,'stroke-width':2.6}));
+          } else if(g[i].units===1){
+            staffSvg.appendChild(el('line',{x1:g[i].stemX,y1:yy,x2:g[i].stemX+(up?7:-7),y2:yy,stroke:INK,'stroke-width':2.6}));
+          } else if(g[i+1].units===1){
+            staffSvg.appendChild(el('line',{x1:g[i+1].stemX-(up?7:-7),y1:yy,x2:g[i+1].stemX,y2:yy,stroke:INK,'stroke-width':2.6}));
+          }
+        }
+      } else if(g.length===1){
+        drawFlagAndStem(g[0]);
+      }
+    });
+  }
+
+  /* ================= FULL RENDER ================= */
+  function renderAll(){
+    renderThaiGrid();
+    renderStaff();
+    const measureIdx = Math.floor(selected/4)+1;
+    const slotIdx = (selected%4)+1;
+    posLabel.textContent = `ห้อง ${measureIdx} · ช่อง ${slotIdx}`;
+  }
+  renderAll();
+
+  /* ================= PLAYBACK (ranad-style tone) ================= */
+  function midiFreq(note){
+    const midi = 60 + BASE_ST[note.deg] + note.alter + 12*note.oct;
+    return 440 * Math.pow(2, (midi-69)/12);
+  }
+  function ensureAudio(){
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  }
+  let noiseBufferCache = null;
+  function getNoiseBuffer(){
+    if(noiseBufferCache) return noiseBufferCache;
+    const len = Math.floor(audioCtx.sampleRate*0.03);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+    noiseBufferCache = buf;
+    return buf;
+  }
+  function playTone(freq, dur){
+    // Approximated ranad (Thai wooden xylophone) timbre:
+    // bright fast-decaying overtone + wood "click" transient + sine body.
+    const t0 = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.exponentialRampToValueAtTime(0.85, t0+0.004);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0+Math.max(dur, 0.22));
+    master.connect(audioCtx.destination);
+
+    const body = audioCtx.createOscillator(); body.type='sine'; body.frequency.value=freq;
+    const bodyGain = audioCtx.createGain(); bodyGain.gain.value=0.75;
+    body.connect(bodyGain); bodyGain.connect(master);
+
+    const overtone = audioCtx.createOscillator(); overtone.type='sine'; overtone.frequency.value=freq*3.93;
+    const otGain = audioCtx.createGain();
+    otGain.gain.setValueAtTime(0.45, t0);
+    otGain.gain.exponentialRampToValueAtTime(0.0001, t0+0.09);
+    overtone.connect(otGain); otGain.connect(master);
+
+    const noise = audioCtx.createBufferSource(); noise.buffer = getNoiseBuffer();
+    const bp = audioCtx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=Math.min(freq*2.2, 9000); bp.Q.value=2.6;
+    const noiseGain = audioCtx.createGain(); noiseGain.gain.value=0.22;
+    noise.connect(bp); bp.connect(noiseGain); noiseGain.connect(master);
+
+    const stopT = t0+dur+0.35;
+    body.start(t0); body.stop(stopT);
+    overtone.start(t0); overtone.stop(stopT);
+    noise.start(t0); noise.stop(t0+0.04);
+  }
+  function stopPlayback(){
+    playing=false;
+    clearTimeout(playTimer);
+    currentPlayingIdx=-1;
+    $('#btnPlay').textContent='▶';
+    renderAll();
+  }
+  function startPlayback(){
+    ensureAudio();
+    playing = true;
+    $('#btnPlay').textContent='■';
+    let i = 0;
+    const stepDur = 60/state.bpm/4; // duration of one 16th-note grid slot
+    function step(){
+      if(!playing || i>=state.notes.length){ stopPlayback(); return; }
+      const note = state.notes[i];
+      currentPlayingIdx = i;
+      if(note.deg!==null){
+        // count consecutive tied slots for full sustain duration
+        let j=i+1;
+        while(j<state.notes.length && state.notes[j].deg===null && state.notes[j].tie) j++;
+        playTone(midiFreq(note), stepDur*(j-i)*0.94);
+      }
+      renderAll();
+      i++;
+      playTimer = setTimeout(step, stepDur*1000);
+    }
+    step();
+  }
+  $('#btnPlay').addEventListener('click', ()=>{
+    if(playing) stopPlayback(); else startPlayback();
+  });
+
+  /* BPM controls */
+  $('#bpmRange').addEventListener('input', e=>{ state.bpm=+e.target.value; $('#bpmNum').value=state.bpm; });
+  $('#bpmNum').addEventListener('input', e=>{ state.bpm=+e.target.value||90; $('#bpmRange').value=state.bpm; });
+  $('#timeSig').addEventListener('change', e=>{ state.timeSig=e.target.value; renderAll(); });
+  $('#chanLevel').addEventListener('change', e=>{ state.chanLevel=parseInt(e.target.value,10); renderAll(); });
+
+  /* ================= KEYBOARD SHORTCUTS ================= */
+  // Mapped straight to the number row (and numpad) in scale order, 1→7,
+  // so it works the same regardless of OS input language, no switching needed.
+  //   1=ด(โด) 2=ร(เร) 3=ม(มี) 4=ฟ(ฟา) 5=ซ(ซอล) 6=ล(ลา) 7=ท(ที)
+  const NOTE_KEY_MAP = {
+    'Digit1':0, 'Numpad1':0, // 1 = โด (ด)
+    'Digit2':1, 'Numpad2':1, // 2 = เร (ร)
+    'Digit3':2, 'Numpad3':2, // 3 = มี (ม)
+    'Digit4':3, 'Numpad4':3, // 4 = ฟา (ฟ)
+    'Digit5':4, 'Numpad5':4, // 5 = ซอล (ซ)
+    'Digit6':5, 'Numpad6':5, // 6 = ลา (ล)
+    'Digit7':6, 'Numpad7':6  // 7 = ที (ท)
+  };
+  function enterDashAndAdvance(){
+    const idx = selected;
+    if(idx>=state.notes.length) return;
+    const prev = idx>0 ? state.notes[idx-1] : null;
+    // dash right after a sounding note = extend it (tie); otherwise = a rest
+    if(prev && (prev.deg!==null || prev.tie)){
+      state.notes[idx] = {deg:null,alter:0,oct:0,lyric:'',tie:true};
+    } else {
+      state.notes[idx] = blankNote();
+    }
+    selected = Math.min(idx+1, state.notes.length-1);
+    renderAll();
+  }
+  document.addEventListener('keydown', e=>{
+    if(document.activeElement && (document.activeElement.tagName==='INPUT')) return;
+
+    // Pitch entry via physical Kedmanee position
+    if(NOTE_KEY_MAP.hasOwnProperty(e.code)){
+      e.preventDefault();
+      const deg = NOTE_KEY_MAP[e.code];
+      let oct = 0;
+      if(e.shiftKey && e.altKey) oct = 2;       // Shift+Alt = สูง 2 ขั้น (ดํํ)
+      else if(e.shiftKey) oct = 1;              // Shift = สูง (ดํ)
+      else if(e.ctrlKey || e.metaKey) oct = -1; // Ctrl = ต่ำ (ดฺ)
+      placeAttack({deg, alter:0, oct});
+      return;
+    }
+    // Dash / rest / sustain
+    if(e.code==='Minus' || e.code==='NumpadSubtract' || e.key===' '){
+      e.preventDefault(); enterDashAndAdvance(); return;
+    }
+    // Tab → next ห้อง (measure)
+    if(e.key==='Tab'){
+      e.preventDefault();
+      selected = Math.min(state.notes.length-1, (Math.floor(selected/4)+1)*4);
+      renderAll(); return;
+    }
+    // Enter → new line (next printed row of 8 ห้อง / 32 slots)
+    if(e.key==='Enter'){
+      e.preventDefault();
+      const lineLen = 32;
+      const target = (Math.floor(selected/lineLen)+1)*lineLen;
+      while(state.notes.length < target) state.notes.push(blankNote());
+      selected = target;
+      renderAll(); return;
+    }
+    // Backspace → clear current slot and step back
+    if(e.key==='Backspace'){
+      e.preventDefault();
+      clearEvent(selected);
+      selected = Math.max(0, selected-1);
+      renderAll(); return;
+    }
+    if(e.key==='ArrowRight'){ selected=Math.min(state.notes.length-1,selected+1); renderAll(); }
+    if(e.key==='ArrowLeft'){ selected=Math.max(0,selected-1); renderAll(); }
+    if(e.key==='ArrowUp'){ e.preventDefault(); $('#btnOctUp').click(); }
+    if(e.key==='ArrowDown'){ e.preventDefault(); $('#btnOctDown').click(); }
+  });
+
+  /* ================= LOCAL (ON-DEVICE) STORAGE UI ================= */
+  function showModal(title, bodyHtml){
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = bodyHtml;
+    $('#modalBg').classList.add('show');
+  }
+  $('#modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') $('#modalBg').classList.remove('show'); });
+  window.__closeModal = ()=>$('#modalBg').classList.remove('show');
+
+  function keyFor(title, instrument){
+    return encodeURIComponent(title)+'__'+encodeURIComponent(instrument);
+  }
+
+  function saveSong(){
+    const title = $('#titleInput').value.trim() || 'เพลงไม่มีชื่อ';
+    state.title = title;
+    const id = keyFor(title, state.instrument);
+    try{
+      const map = loadSongsMap();
+      map[id] = {
+        title, instrument: state.instrument, bpm: state.bpm, timeSig: state.timeSig,
+        chanLevel: state.chanLevel, notes: state.notes, updatedAt: Date.now()
+      };
+      saveSongsMap(map);
+      showModal('บันทึกแล้ว ✅', `<div class="hint">บันทึกเพลง “${title}” (เครื่อง: ${instrumentLabel(state.instrument)}) ลงเครื่องนี้เรียบร้อย</div><button class="btn btn-gold" onclick="window.__closeModal()">ตกลง</button>`);
+    }catch(err){
+      showModal('บันทึกไม่สำเร็จ', `<div class="hint">${(err&&err.message)||err}<br><br>เบราว์เซอร์อาจปิดการใช้งานพื้นที่จัดเก็บข้อมูล (localStorage) หรือพื้นที่เต็ม</div><button class="btn btn-outline" onclick="window.__closeModal()">ปิด</button>`);
+    }
+  }
+
+  function buildStorageRow(id, d, listEl){
+    const row = document.createElement('div');
+    row.className='storage-item';
+    const label = document.createElement('span');
+    label.innerHTML = `${d.title||'(ไม่มีชื่อ)'} <em>${instrumentLabel(d.instrument)}</em>`;
+    row.appendChild(label);
+    const openBtn = document.createElement('button');
+    openBtn.textContent='เปิด';
+    openBtn.addEventListener('click', ()=>loadSong(id));
+    const delBtn = document.createElement('button');
+    delBtn.textContent='ลบ';
+    delBtn.addEventListener('click', ()=>{
+      const map = loadSongsMap();
+      delete map[id];
+      saveSongsMap(map);
+      renderStorageList(listEl);
+    });
+    row.appendChild(openBtn); row.appendChild(delBtn);
+    listEl.appendChild(row);
+    return row;
+  }
+
+  function renderStorageList(container){
+    try{
+      const map = loadSongsMap();
+      const ids = Object.keys(map);
+      if(ids.length===0){ container.innerHTML='<div class="hint">ยังไม่มีไฟล์ที่บันทึกในเครื่องนี้</div>'; return; }
+      container.innerHTML='';
+      ids.forEach(id=> buildStorageRow(id, map[id], container));
+    }catch(err){
+      container.innerHTML = `<div class="hint">อ่านรายการที่บันทึกไม่สำเร็จ: ${(err&&err.message)||err}</div>`;
+    }
+  }
+
+  function loadSong(id){
+    try{
+      const map = loadSongsMap();
+      const d = map[id];
+      if(d){
+        state = {title:d.title||'', bpm:d.bpm||90, timeSig:d.timeSig||'2/4', chanLevel:d.chanLevel||2, instrument:d.instrument||INSTRUMENTS[0].v, notes:d.notes||[]};
+        selected = 0;
+        $('#titleInput').value = state.title;
+        $('#bpmRange').value = state.bpm; $('#bpmNum').value = state.bpm;
+        $('#timeSig').value = state.timeSig;
+        $('#chanLevel').value = state.chanLevel;
+        instrumentSel.value = state.instrument;
+        renderAll();
+        $('#modalBg').classList.remove('show');
+      }
+    }catch(err){
+      showModal('เปิดไฟล์ไม่สำเร็จ', `<div class="hint">${(err&&err.message)||err}</div><button class="btn btn-outline" onclick="window.__closeModal()">ปิด</button>`);
+    }
+  }
+
+  $('#btnSave').addEventListener('click', saveSong);
+  $('#btnOpen').addEventListener('click', ()=>{
+    showModal('เปิดไฟล์ที่บันทึกในเครื่องนี้', `<div class="storage-list" id="modalStorageList"></div><button class="btn btn-outline" style="margin-top:10px" onclick="window.__closeModal()">ปิด</button>`);
+    renderStorageList($('#modalStorageList'));
+  });
+  $('#btnNew').addEventListener('click', ()=>{
+    showModal('เขียนใหม่', `<div class="hint">ล้างงานปัจจุบันและเริ่มเพลงใหม่?</div>
+      <button class="btn btn-coral" id="confirmNew">ล้างและเริ่มใหม่</button>
+      <button class="btn btn-outline" onclick="window.__closeModal()">ยกเลิก</button>`);
+    document.getElementById('confirmNew').addEventListener('click', ()=>{
+      state = {title:'เพลงของฉัน', bpm:90, timeSig:'2/4', chanLevel:2, instrument: instrumentSel.value, notes:[]};
+      initSong(4); selected=0;
+      $('#titleInput').value='';
+      $('#timeSig').value='2/4'; $('#chanLevel').value='2';
+      renderAll();
+      $('#modalBg').classList.remove('show');
+    });
+  });
+  async function doExportPDF(mode){
+    $('#modalBg').classList.remove('show');
+    const title = ($('#titleInput').value.trim() || state.title || 'เพลงไม่มีชื่อ');
+    $('#printTitle').textContent = title + (mode==='thai' ? ' · โน้ตไทย' : ' · โน้ตสากล');
+    const chanLabel = {1:'ชั้นเดียว',2:'สองชั้น',3:'สามชั้น'}[state.chanLevel] || '';
+    const instLabel = instrumentSel.options[instrumentSel.selectedIndex] ? instrumentSel.options[instrumentSel.selectedIndex].textContent : '';
+    $('#printMeta').textContent = `${state.bpm} BPM · จังหวะ ${state.timeSig} · ${chanLabel} · ${instLabel}`;
+
+    document.body.classList.remove('print-thai','print-west');
+    document.body.classList.add('exporting', mode==='thai' ? 'print-thai' : 'print-west');
+
+    // let the browser apply .exporting styles / reflow the layout before we snapshot it
+    await new Promise(r=>setTimeout(r, 80));
+
+    const target = document.querySelector('main');
+    try{
+      const canvas = await html2canvas(target, {backgroundColor:'#ffffff', scale:2, useCORS:true});
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 10;
+      const imgW = pageW - margin*2;
+      const imgH = canvas.height * imgW / canvas.width;
+      const usableH = pageH - margin*2;
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+      let heightLeft = imgH;
+      let position = margin;
+      pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH);
+      heightLeft -= usableH;
+      while(heightLeft > 0){
+        position = margin - (imgH - heightLeft);
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH);
+        heightLeft -= usableH;
+      }
+      pdf.save(`${title}${mode==='thai' ? '-thai' : '-west'}.pdf`);
+    }catch(err){
+      console.error(err);
+      showModal('ส่งออก PDF ไม่สำเร็จ', `<div class="hint">เกิดข้อผิดพลาดระหว่างสร้างไฟล์ PDF กรุณาลองอีกครั้ง</div><button class="btn btn-outline" onclick="window.__closeModal()">ปิด</button>`);
+    } finally {
+      document.body.classList.remove('exporting','print-thai','print-west');
+    }
+  }
+  $('#btnPrint').addEventListener('click', ()=>{
+    showModal('ส่งออกโน้ตเพลงเป็น PDF', `
+      <div class="hint" style="margin-bottom:14px;">ส่งออกเฉพาะโน้ตกับชื่อเพลงเท่านั้น เลือกเวอร์ชันที่ต้องการ ระบบจะดาวน์โหลดไฟล์ PDF ให้ทันที</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-teal" id="printThaiBtn">🥁 Export PDF โน้ตไทย</button>
+        <button class="btn btn-gold" id="printWestBtn">🎼 Export PDF โน้ตสากล</button>
+        <button class="btn btn-outline" onclick="window.__closeModal()">ยกเลิก</button>
+      </div>`);
+    $('#printThaiBtn').addEventListener('click', ()=>doExportPDF('thai'));
+    $('#printWestBtn').addEventListener('click', ()=>doExportPDF('west'));
+  });
+
+  /* ================= MAPPING PANEL: POP-OUT / FLOATING (ON-TOP, DRAGGABLE) ================= */
+  const colSide = $('#colSide');
+  const dockBar = $('#dockBar');
+  const btnDockToggle = $('#btnDockToggle');
+  const resizeHandle = $('#resizeHandle');
+  let dockPos = null;  // remembers where the user last dragged it to
+  let dockSize = null; // remembers what size the user last resized it to
+
+  function setFloating(on){
+    if(on){
+      const rect = colSide.getBoundingClientRect();
+      const w = dockSize ? dockSize.w : 300;
+      const h = dockSize ? dockSize.h : Math.min(window.innerHeight*0.78, 560);
+      const left = dockPos ? dockPos.left : Math.min(rect.left, window.innerWidth-w-16);
+      const top  = dockPos ? dockPos.top  : Math.max(70, rect.top);
+      colSide.classList.add('floating');
+      colSide.style.left = left+'px';
+      colSide.style.top  = top+'px';
+      colSide.style.width = w+'px';
+      colSide.style.height = h+'px';
+      btnDockToggle.textContent = 'x';
+      btnDockToggle.title = 'นำ Mapping กลับไปไว้ที่แถบข้าง';
+    } else {
+      colSide.classList.remove('floating');
+      colSide.style.left = '';
+      colSide.style.top  = '';
+      colSide.style.width = '';
+      colSide.style.height = '';
+      btnDockToggle.textContent = '-';
+      btnDockToggle.title = 'ดึง Mapping ออกมาเป็นหน้าต่างลอย ย้ายได้ทั่วจอ';
+    }
+  }
+  btnDockToggle.addEventListener('click', ()=> setFloating(!colSide.classList.contains('floating')));
+
+  // drag by the dock-bar, mouse + touch, only while floating
+  let dragging=false, dragOffX=0, dragOffY=0;
+  function dragStart(x,y){
+    if(!colSide.classList.contains('floating')) return;
+    dragging=true;
+    const rect = colSide.getBoundingClientRect();
+    dragOffX = x-rect.left; dragOffY = y-rect.top;
+  }
+  function dragMove(x,y){
+    if(!dragging) return;
+    const rect = colSide.getBoundingClientRect();
+    let left = x-dragOffX, top = y-dragOffY;
+    left = Math.max(0, Math.min(window.innerWidth-Math.min(60,rect.width), left));
+    top  = Math.max(0, Math.min(window.innerHeight-40, top));
+    colSide.style.left = left+'px';
+    colSide.style.top  = top+'px';
+    dockPos = {left, top};
+  }
+  dockBar.addEventListener('mousedown', e=>{ dragStart(e.clientX,e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', e=> dragMove(e.clientX,e.clientY));
+  window.addEventListener('mouseup', ()=>{ dragging=false; });
+  dockBar.addEventListener('touchstart', e=>{ const t=e.touches[0]; dragStart(t.clientX,t.clientY); }, {passive:true});
+  window.addEventListener('touchmove', e=>{ if(!dragging) return; const t=e.touches[0]; dragMove(t.clientX,t.clientY); }, {passive:true});
+  window.addEventListener('touchend', ()=>{ dragging=false; });
+
+  // resize by dragging the bottom-right handle, mouse + touch, only while floating
+  let resizing=false, resizeStartX=0, resizeStartY=0, startW=0, startH=0;
+  function resizeStart(x,y){
+    if(!colSide.classList.contains('floating')) return;
+    resizing=true;
+    const rect = colSide.getBoundingClientRect();
+    resizeStartX=x; resizeStartY=y; startW=rect.width; startH=rect.height;
+  }
+  function resizeMove(x,y){
+    if(!resizing) return;
+    let w = startW + (x-resizeStartX);
+    let h = startH + (y-resizeStartY);
+    w = Math.max(230, Math.min(window.innerWidth*0.94, w));
+    h = Math.max(220, Math.min(window.innerHeight*0.92, h));
+    colSide.style.width  = w+'px';
+    colSide.style.height = h+'px';
+    dockSize = {w, h};
+  }
+  resizeHandle.addEventListener('mousedown', e=>{ resizeStart(e.clientX,e.clientY); e.preventDefault(); e.stopPropagation(); });
+  window.addEventListener('mousemove', e=> resizeMove(e.clientX,e.clientY));
+  window.addEventListener('mouseup', ()=>{ resizing=false; });
+  resizeHandle.addEventListener('touchstart', e=>{ const t=e.touches[0]; resizeStart(t.clientX,t.clientY); e.stopPropagation(); }, {passive:true});
+  window.addEventListener('touchmove', e=>{ if(!resizing) return; const t=e.touches[0]; resizeMove(t.clientX,t.clientY); }, {passive:true});
+  window.addEventListener('touchend', ()=>{ resizing=false; });
+
+  $('#btnDownload').addEventListener('click', ()=>{
+    state.title = $('#titleInput').value.trim() || state.title || 'เพลงไม่มีชื่อ';
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = (state.title||'song')+'.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+  $('#btnUpload').addEventListener('click', ()=>$('#fileInput').click());
+  $('#fileInput').addEventListener('change', e=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const d = JSON.parse(reader.result);
+        state = {title:d.title||'', bpm:d.bpm||90, timeSig:d.timeSig||'2/4', chanLevel:d.chanLevel||2, instrument:d.instrument||INSTRUMENTS[0].v, notes:d.notes||[]};
+        selected = 0;
+        $('#titleInput').value = state.title;
+        $('#bpmRange').value = state.bpm; $('#bpmNum').value = state.bpm;
+        $('#timeSig').value = state.timeSig;
+        $('#chanLevel').value = state.chanLevel;
+        instrumentSel.value = state.instrument;
+        renderAll();
+      }catch(err){
+        showModal('เปิดไฟล์ไม่สำเร็จ', `<div class="hint">ไฟล์นี้ไม่ใช่ไฟล์ .json ของ NoteTH หรือไฟล์เสียหาย</div><button class="btn btn-outline" onclick="window.__closeModal()">ปิด</button>`);
+      }
+      e.target.value='';
+    };
+    reader.readAsText(file);
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
